@@ -328,5 +328,14 @@
  "Footer": {
   "find_us": "Find us",
   "we_do_not_ask_for_funds": "We do not ask for funds. We ask for your expertise."
+ },
+ "founder": {
+  "genesis_title": "Our Genesis",
+  "genesis_text": "The foundation of our organization was never the endeavor of a single individual, but a unified, global vision born from the collaborative efforts of dedicated university students across the United Kingdom, Pakistan, and beyond. While procedural requirements necessitate the designation of a lead figure, we operate on a profound philosophy of humility. As a team, we do not claim ownership of this mission; rather, we view ourselves collectively as the custodians of a sacred trust.",
+  "title": "About Our Founder",
+  "name": "His Eminence Muhammad Shoaib Younas Qureshi Muhammad III",
+  "bio_1": "Based in Islamabad, Pakistan, he is a distinguished lawyer, philanthropist, and jurist whose life's work gracefully bridges modern legal practice with profound Islamic scholarship. Yet, despite his extensive influence and the respect he commands, he humbly refers to himself simply as a student of law and jurisprudence.",
+  "bio_2": "Holding an LL.B. degree from BPP University London, His Eminence is a highly sought-after legal mind. He serves as visiting university faculty and delivers specialized lectures to train the nation's civil servants. Seamlessly integrating his legal acumen with faith, he possesses an extraordinary command of Islamic jurisprudence. Working closely alongside notable Islamic scholars, he is deeply respected within the society of clerics as a revered teacher, preacher, and masterful interpreter of Islamic values.",
+  "bio_3": "Beyond the courtroom and academic halls, he has delivered countless lectures on diverse stages worldwide, passionately championing moral and ethical values. He stands as a formidable and compassionate advocate for global human rights, carrying a deep, empathetic resolve for individuals facing discrimination based on their faith, religion, culture, or homeland. As a prolific writer and social steward, his extensive articles and notable services in law actively challenge ideologies that threaten the moral fabric of society. To our team and the communities we serve, he remains a staunch defender of justice, a protector of traditional values, and a guiding voice for the marginalized."
  }
 }

@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import { getCms, copyFor } from '../lib/cms';
-const t = copyFor(await getCms(), 'about');
+const cms = await getCms();
+const t = copyFor(cms, 'about');
+const f = copyFor(cms, 'founder');
 ---
 <Base title={t('about_us')} description="Takweyat International Organization is a dynamic collective of civil society members: lawyers, doctors, educators, and social workers.">
   <section class="bighero" style="--img:url(/media/banners/about.jpg)">
@@ -29,12 +31,33 @@ const t = copyFor(await getCms(), 'about');
     </div>
   </section>
 
+  <section class="band bg-teal">
+    <div class="wrap cols2">
+      <h2 class="h2 big-h2">{f('genesis_title')}</h2>
+      <p class="lede" data-rise>{f('genesis_text')}</p>
+    </div>
+  </section>
+
+  <section class="band bg-white" id="founder">
+    <div class="wrap cols2 founder">
+      <img class="founder-img" src="/media/founder/portrait.jpg" alt={f('name')} width="900" height="1348" loading="lazy" />
+      <div class="prose">
+        <h2 class="h2">{f('title')}</h2>
+        <h3 class="h3">{f('name')}</h3>
+        <p>{f('bio_1')}</p>
+        <p>{f('bio_2')}</p>
+        <p>{f('bio_3')}</p>
+      </div>
+    </div>
+  </section>
+
   <section class="band bg-charcoal quote">
-    <div class="wrap qwrap">
+    <div class="wrap qwrap founder-quote">
       <figure>
         <p class="small" style="margin-bottom:20px;font-weight:700">{t('founder_s_message')}</p>
         <blockquote class="long">{t('throughout_my_career_in_the_legal')}</blockquote>
       </figure>
+      <img class="founder-img" src="/media/founder/profile.jpg" alt="" width="900" height="1200" loading="lazy" />
     </div>
   </section>
 

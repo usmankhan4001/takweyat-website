@@ -45,6 +45,4 @@ const content = {
 };
 fs.mkdirSync(new URL('../.emdash/', import.meta.url), { recursive: true });
 fs.writeFileSync(new URL('../.emdash/seed.json', import.meta.url), JSON.stringify({ version: '1', meta: { name: 'Takweyat' }, collections, content }));
-// One-off patch for sites seeded before objectives became a text field: fills only that field on the existing pillars.
-fs.writeFileSync(new URL('../.emdash/seed-patch.json', import.meta.url), JSON.stringify({ version: '1', collections: collections.filter((c) => c.slug === 'pillars'), content: { pillars: content.pillars.map((p) => ({ ...p, data: { objectives_text: p.data.objectives_text } })) } }));
 console.log('seed written', Object.fromEntries(Object.entries(content).map(([k, v]) => [k, v.length])));
