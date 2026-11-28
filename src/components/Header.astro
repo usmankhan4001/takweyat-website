@@ -28,8 +28,9 @@ const menus: Record<string, Menu> = {
     ...core.pillars.map((p: { title: string }, i: number) => ({ label: p.title, href: `/what-we-do/${coreSlugs[i]}/`, icon: pillarIcon(p.title), d: pillarDesc(p.title) })),
     { label: 'Free legal aid', href: '/free-legal-aid/', icon: 'gavel', d: 'Apply for free legal help.' },
     { label: 'Our initiatives', href: '/initiatives/', icon: 'buildings', d: 'Projects now running or planned.' },
+    { label: 'Us at work', href: '/us-at-work/', icon: 'images', d: 'Photos from our work.' },
     { label: 'All our work', href: '/what-we-do/', icon: 'arrow-right', d: 'See every area of work.', all: true },
-  ], visual: { title: 'Five pillars of work', text: 'Hunger, Ramadan, disaster relief, legal aid, education and medical camps.', icon: 'hand-heart', bg: 'var(--teal)', href: '/what-we-do/' } },
+  ], visual: { title: 'Five pillars of work', text: 'Hunger, Ramadan, disaster relief, legal aid, education and medical camps.', img: '/media/tiles/fighting-hunger.jpg', icon: 'hand-heart', bg: 'var(--teal)', href: '/what-we-do/' } },
   '/plans/': { layout: 'list', links: [
     { label: 'The Educational Plan', href: '/plans/education/', icon: 'graduation-cap', d: 'The global vision for education.' },
     { label: 'The Legal Aid and Justice Plan', href: '/plans/justice/', icon: 'scales', d: 'The manifesto of rights.' },
@@ -42,7 +43,7 @@ const menus: Record<string, Menu> = {
     { label: 'Partner with us', href: '/partner/', icon: 'handshake', d: 'For businesses and organisations.' },
     { label: 'Stay updated', href: '/stay-updated/', icon: 'envelope-simple', d: 'News by email.' },
     { label: 'How to get involved', href: '/get-involved/', icon: 'info', d: 'The five volunteer networks.', all: true },
-  ], visual: { title: 'Give your expertise', text: 'We do not ask for funds. We ask for your skills.', icon: 'handshake', bg: 'var(--raspberry)', href: '/take-action/' } },
+  ], visual: { title: 'Give your expertise', text: 'We do not ask for funds. We ask for your skills.', img: '/media/photo-banners/team.jpg', icon: 'handshake', bg: 'var(--raspberry)', href: '/take-action/' } },
 };
 ---
 <header class={`hdr${overlay ? ' over' : ''}`} id="hdr">

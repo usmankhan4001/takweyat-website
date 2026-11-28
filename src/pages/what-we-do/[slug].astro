@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
+import Album from '../../components/Album.astro';
+import album from '../../data/album.json';
 import { coreSlugs } from '../../data/initiatives';
 import { getCms, copyFor } from '../../lib/cms';
 const t = copyFor(await getCms(), 'what-we-do-slug');
@@ -9,11 +11,12 @@ const { core } = await getCms();
 const i = coreSlugs.indexOf(Astro.params.slug as string);
 if (i < 0 || !core.pillars[i]) return Astro.rewrite('/404');
 const p = core.pillars[i];
+const w = copyFor(await getCms(), 'us-at-work');
+const work = album.find((c) => c.pillar === i);
 const tones = ['teal', 'raspberry', 'olive', 'charcoal', 'teal'] as const;
 const colors = ['var(--teal)', 'var(--raspberry)', 'var(--teal-dark)', 'var(--teal)', 'var(--raspberry)']; // never charcoal: it would vanish against the dark hero
-const lt = p.title.toLowerCase();
-const art = `/media/art/pillar-${/educat/.test(lt) ? 'education' : /hunger|food/.test(lt) ? 'hunger' : /disaster|climate/.test(lt) ? 'disaster' : /medic|health/.test(lt) ? 'health' : 'rights'}.jpg`;
 const artOf = (t: string) => { const l = t.toLowerCase(); return `/media/art/pillar-${/educat/.test(l) ? 'education' : /hunger|food/.test(l) ? 'hunger' : /disaster|climate/.test(l) ? 'disaster' : /medic|health/.test(l) ? 'health' : 'rights'}.jpg`; };
+const art = artOf(p.title);
 const prev =core.pillars[(i + 4) % 5], next = core.pillars[(i + 1) % 5];
 const deeper = i === 0
   ? { href: '/plans/education/', label: 'Read the Educational Plan', text: 'The full vision behind this pillar, in 35 pillars across four phases.' }
@@ -40,6 +43,16 @@ const deeper = i === 0
       <p class="road-q">{p.roadmap}</p>
     </div>
   </section>
+
+  {work && (
+    <section class="band tight">
+      <div class="wrap">
+        <h2 class="h2" style="margin-bottom:28px">{w('title')}</h2>
+        <Album items={work.items.slice(0, 4)} layout="strip" />
+        {work.items.length > 4 && <div class="btns" style="margin-top:28px"><a class="btn teal" href={`/us-at-work/#${work.id}`}><span>{w('more')}</span><Arrow /></a></div>}
+      </div>
+    </section>
+  )}
 
   {deeper && (
     <section class="band tight bg-white">

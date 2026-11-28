@@ -1,0 +1,17 @@
+---
+// The moving "Us at work" band used on Home, About and Get involved.
+import Album from './Album.astro';
+import Arrow from './Arrow.astro';
+import album from '../data/album.json';
+import { getCms, copyFor } from '../lib/cms';
+const w = copyFor(await getCms(), 'us-at-work');
+const all = album.flatMap((c) => c.items);
+// alternate names go to the upper and lower row
+const shots = ['team-bridge', 'relief-camp', 'faisal-iftar', 'roadside-meal', 'volunteer-riverbed', 'boxes-stack', 'street-meal', 'ration-floor',
+  'truck-team', 'survey-hills', 'colour-sets', 'mosque-iftar', 'carrying-sack', 'sack-road', 'loading-dates', 'camp-stall'].flatMap((n) => all.filter((i) => i.name === n));
+---
+<section class="band bg-charcoal" id="us-at-work">
+  <div class="wrap"><h2 class="h2" style="margin-bottom:40px">{w('title')}</h2></div>
+  <Album items={shots} layout="marquee" />
+  <div class="wrap"><div class="btns" style="margin-top:32px"><a class="btn white" href="/us-at-work/"><span>{w('see_all')}</span><Arrow /></a></div></div>
+</section>

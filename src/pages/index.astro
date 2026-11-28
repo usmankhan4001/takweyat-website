@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
 import Photo from '../components/Photo.astro';
 import PillarList from "../components/PillarList.astro";
+import WorkStrip from '../components/WorkStrip.astro';
 import { coreSlugs } from '../data/initiatives';
 import { getCms, copyFor } from '../lib/cms';
 const t = copyFor(await getCms(), 'home');
@@ -12,20 +13,20 @@ const netIcons = ['social-impact','medical-aid','education-support','disaster-re
 const netColors =['var(--teal)','var(--teal-dark)','var(--teal-dark)','var(--teal)','var(--charcoal)'];
 const netWipes = ['var(--teal-dark)','var(--teal)','var(--teal)','var(--teal-dark)','var(--teal)'];
 const tileSlug = (t: string) => { const l = t.toLowerCase(); return /hunger|food/.test(l) ? 'fighting-hunger' : /ramadan|spiritual/.test(l) ? 'ramadan' : /disaster|climate/.test(l) ? 'disaster-relief' : /legal|justice|rights/.test(l) ? 'free-legal-aid' : /educat|career/.test(l) ? 'education-counseling' : /medic|health/.test(l) ? 'medical-camps' : 'community-support'; };
-// real photographs go in public/media/tiles/<slug>.jpg (see assets-in/README.md); until then the tile is colour plus icon
-const imgFor = (t: string) => { const f = `/media/tiles/${tileSlug(t)}.jpg`; return fs.existsSync(`public${f}`) ? f : ''; };
+// the picture shown on hover: a real photograph (public/media/tiles/<slug>.jpg), or one of the generated pictures where we have none
+const standIn: Record<string, [string, string]> = { 'free-legal-aid': ['/media/banners/legal-aid.jpg', '70%'], 'medical-camps': ['/media/banners/what-we-do.jpg', '100%'] };
+const imgFor = (t: string): [string, string] | undefined => { const s = tileSlug(t), f = `/media/tiles/${s}.jpg`; return fs.existsSync(`public${f}`) ? [f, '50%'] : standIn[s]; };
 const tileHref = (t: string) => { const s = tileSlug(t); return s === 'free-legal-aid' ? '/free-legal-aid/' : s === 'education-counseling' ? `/what-we-do/${coreSlugs[0]}/` : s === 'fighting-hunger' || s === 'ramadan' ? `/what-we-do/${coreSlugs[1]}/` : s === 'disaster-relief' ? `/what-we-do/${coreSlugs[3]}/` : s === 'medical-camps' ? `/what-we-do/${coreSlugs[4]}/` : '/what-we-do/'; };
 const iconFor = (t: string) => { const l = t.toLowerCase(); return /ramadan|spiritual/.test(l) ? 'dove' : /disaster|climate/.test(l) ? 'disaster-relief' : /legal|justice|rights/.test(l) ? 'helping-hand' : /educat|career/.test(l) ? 'education-support' : /medic|health/.test(l) ? 'medical-aid' : /water/.test(l) ? 'water-charity' : /hunger|food/.test(l) ? 'donation-jar' : 'community'; };
 const tileColors = ['var(--teal)', 'var(--olive)', 'var(--teal-dark)', 'var(--raspberry)', 'var(--teal)', 'var(--olive)', 'var(--teal-dark)'];
 const wipes = ['var(--raspberry)', 'var(--charcoal)', 'var(--raspberry)', 'var(--charcoal)', 'var(--raspberry)', 'var(--charcoal)', 'var(--raspberry)'];
 // Photographs for the closing hero sentence, one per phrase after "Free legal aid" (which uses the justice video).
-// Until real photos exist for every phrase these are the closest banners; a file in public/media/tiles/<tile>.jpg replaces one automatically.
 const stageBgs = [
-  ['medical-camps', '/media/banners/initiatives.jpg', '50% 55%'],
-  ['fighting-hunger', '/media/banners/what-we-do.jpg', '12% 60%'],
-  ['disaster-relief', '/media/banners/what-we-do.jpg', '88% 60%'],
-  ['education-counseling', '/media/banners/plans.jpg', '50% 50%'],
-].map(([tile, src, pos]) => ({ src: fs.existsSync(`public/media/tiles/${tile}.jpg`) ? `/media/tiles/${tile}.jpg` : src, pos }));
+  ['/media/banners/initiatives.jpg', '50% 55%'],
+  ['/media/tiles/fighting-hunger.jpg', '50% 65%'],
+  ['/media/tiles/disaster-relief.jpg', '50% 62%'],
+  ['/media/banners/plans.jpg', '50% 50%'], // education
+].map(([src, pos]) => ({ src, pos }));
 const pillarColors =['var(--teal)', 'var(--raspberry)', 'var(--olive)', 'var(--teal-dark)', 'var(--charcoal)'];
 ---
 <Base title={t('takweyat_international_organization')} description="A coalition of lawyers, doctors, educators and social workers who give their own time and skills to people who cannot afford help." overlay>
@@ -111,13 +112,15 @@ const pillarColors =['var(--teal)', 'var(--raspberry)', 'var(--olive)', 'var(--t
     <div class="wrap">
       <h2 class="h2" style="margin-bottom:40px">{t('what_we_do')}</h2>
       <div class="tiles">
-        {core.achievements.map((a, i) => (
-          <a class="tile" href={tileHref(a.title)} style={`--c:${tileColors[i]};--w:${wipes[i]};--ic:url(/icons/${iconFor(a.title)}.svg)${imgFor(a.title) ? `;--img:url(${imgFor(a.title)})` : ''}`} data-rise><span class="tile-ic" aria-hidden="true"></span><h3>{a.title}</h3></a>
-        ))}
+        {core.achievements.map((a, i) => { const img = imgFor(a.title); return (
+          <a class={`tile${img ? ' shot' : ''}`} href={tileHref(a.title)} style={`--c:${tileColors[i]};--w:${wipes[i]};--ic:url(/icons/${iconFor(a.title)}.svg)${img ? `;--img:url(${img[0]});--at:${img[1]}` : ''}`} data-rise><span class="tile-ic" aria-hidden="true"></span><div><h3>{a.title}</h3><span>{a.text}</span></div></a>
+        ); })}
         <a class="tile last" href="/what-we-do/" data-rise><h3 style="display:flex;align-items:center;gap:10px">{t('all_our_work')} <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 5l7 7-7 7"/></svg></h3></a>
       </div>
     </div>
   </section>
+
+  <WorkStrip />
 
   <section class="band">
     <div class="wrap">

@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
+import WorkStrip from '../components/WorkStrip.astro';
 import { getCms, copyFor } from '../lib/cms';
 const cms = await getCms();
 const t = copyFor(cms, 'about');
 const f = copyFor(cms, 'founder');
 ---
 <Base title={t('about_us')} description="Takweyat International Organization is a dynamic collective of civil society members: lawyers, doctors, educators, and social workers.">
-  <section class="bighero" style="--img:url(/media/banners/about.jpg)">
+  <section class="bighero" style="--img:url(/media/photo-banners/team.jpg)">
     <div class="wrap bh-in">
       <h1 class="bh-title">{t('a_coalition_of_professionals_a_commitment')}</h1>
       <div class="btns"><a class="btn white" href="/join/"><span>{t('join_the_movement')}</span><Arrow /></a></div>
@@ -37,6 +38,8 @@ const f = copyFor(cms, 'founder');
       <p class="lede" data-rise>{f('genesis_text')}</p>
     </div>
   </section>
+
+  <WorkStrip />
 
   <section class="band bg-white" id="founder">
     <div class="wrap cols2 founder">

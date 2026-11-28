@@ -1,14 +1,15 @@
 ---
-// The five core pillars as image-led rows. Used on Home and What we do. Text comes straight from core-pillars.json.
+// The five core pillars as columns that open on hover. Used on Home and What we do. Text comes straight from core-pillars.json.
 import Arrow from './Arrow.astro';
 import { coreSlugs } from '../data/initiatives';
 import { getCms } from '../lib/cms';
 const { core } = await getCms();
 const art = ['education', 'hunger', 'rights', 'disaster', 'health'];
+const colors = ['var(--teal)', 'var(--raspberry)', 'var(--olive)', 'var(--teal-dark)', 'var(--charcoal)'];
 ---
 <ol class="pillars">
   {core.pillars.map((p, i) => (
-    <li data-rise>
+    <li data-rise style={`--c:${colors[i]}`}>
       <a href={`/what-we-do/${coreSlugs[i]}/`}>
         <img src={`/media/art/pillar-${art[i]}.jpg`} alt="" width="1000" height="750" loading="lazy" />
         <div class="pl-body">

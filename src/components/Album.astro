@@ -1,0 +1,91 @@
+---
+// Photos of the work (src/data/album.json) as thumbnails that open in a full-screen viewer. Without JavaScript each links to the large file.
+import { getCms, copyFor } from '../lib/cms';
+type Item = { name: string; w: number; h: number; video?: boolean; cat?: string; copy?: boolean };
+interface Props { items: Item[]; layout: 'masonry' | 'strip' | 'marquee'; }
+const { items, layout } = Astro.props;
+const t = copyFor(await getCms(), 'us-at-work');
+const base = '/media/work/';
+const moving = layout === 'marquee';
+// marquee: two rows, each listed twice so the loop has no seam
+// shortcut: a row narrower than the screen shows a gap, give it 8 or more photos
+const rows: Item[][] = moving
+  ? [0, 1].map((r) => { const row = items.filter((_, k) => k % 2 === r); return [...row, ...row.map((i) => ({ ...i, copy: true }))]; })
+  : [items];
+---
+<div class={moving ? 'marquee' : undefined} data-motion={moving ? '' : undefined}>
+  {rows.map((row) => (
+    <div class={moving ? 'mq-row' : undefined}>
+      <ul class={`album ${moving ? 'moving' : layout}`} style={moving ? `--t:${row.length * 3.5}s` : undefined}>
+        {row.map((i) => (
+          <li data-cat={i.cat} data-copy={i.copy ? '' : undefined} aria-hidden={i.copy ? 'true' : undefined}
+            data-rise={layout === 'masonry' ? '' : undefined} style={layout === 'masonry' ? `view-transition-name:ph-${i.name}` : undefined}>
+            <a href={`${base}${i.name}.${i.video ? 'mp4' : 'webp'}`} data-video={i.video ? '' : undefined} data-poster={`${base}${i.name}.webp`} tabindex={i.copy ? -1 : undefined}>
+              <img src={`${base}${i.name}-t.webp`} alt={t(`cap_${i.name}`)} width={i.w} height={i.h} loading="lazy" decoding="async" />
+              {i.video && <span class="album-play" aria-hidden="true"></span>}
+              <span class="album-cap" aria-hidden="true">{t(`cap_${i.name}`)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  {moving && <button type="button" class="pause" data-pause aria-pressed="false" aria-label="Pause moving photos"></button>}
+</div>
+<dialog class="viewer" aria-label="Photo viewer">
+  <button type="button" class="v-play" aria-pressed="false" aria-label="Play slideshow"></button>
+  <button type="button" class="v-x" aria-label="Close">&times;</button>
+  <button type="button" class="v-prev" aria-label="Previous photo">&#8249;</button>
+  <figure><div class="v-media"></div><figcaption><span class="v-cap"></span> <span class="v-n"></span></figcaption></figure>
+  <button type="button" class="v-next" aria-label="Next photo">&#8250;</button>
+</dialog>
+
+<script>
+  // pause buttons for anything that moves on its own
+  document.querySelectorAll<HTMLButtonElement>('[data-pause]').forEach((b) => b.addEventListener('click', () => {
+    b.setAttribute('aria-pressed', String(b.closest('[data-motion]')!.classList.toggle('paused')));
+  }));
+
+  document.querySelectorAll('.mq-row').forEach((row) => row.addEventListener('focusin', (e) => {
+    const a = e.target as HTMLElement;
+    if (a.matches(':focus-visible')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }));
+
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.viewer');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const media = dlg.querySelector<HTMLElement>('.v-media')!, cap = dlg.querySelector<HTMLElement>('.v-cap')!, count = dlg.querySelector<HTMLElement>('.v-n')!;
+    const play = dlg.querySelector<HTMLButtonElement>('.v-play')!;
+    let list: HTMLAnchorElement[] = [], at = 0, timer = 0;
+    const playing = () => play.getAttribute('aria-pressed') === 'true';
+    const show = (n: number) => {
+      at = (n + list.length) % list.length;
+      const a = list[at], alt = a.querySelector('img')!.alt;
+      const el = document.createElement('video' in a.dataset ? 'video' : 'img');
+      if (el instanceof HTMLVideoElement) { Object.assign(el, { controls: true, autoplay: true, muted: true, loop: true, playsInline: true, poster: a.dataset.poster }); el.setAttribute('aria-label', alt); }
+      else el.alt = alt;
+      el.src = a.href;
+      media.replaceChildren(el); cap.textContent = alt; count.textContent = `${at + 1} / ${list.length}`;
+      // while the slideshow runs, every change restarts the wait
+      clearTimeout(timer);
+      if (playing()) timer = window.setTimeout(() => show(at + 1), 4000);
+    };
+    const slideshow = (on: boolean) => { play.setAttribute('aria-pressed', String(on)); play.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow'); };
+    document.querySelectorAll<HTMLAnchorElement>('.album a').forEach((a) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      list = [...document.querySelectorAll<HTMLAnchorElement>('.album li:not([hidden], [data-copy]) a')];
+      show(list.findIndex((x) => x.href === a.href)); dlg.showModal(); document.documentElement.style.overflow = 'hidden';
+    }));
+    dlg.addEventListener('close', () => { clearTimeout(timer); slideshow(false); media.replaceChildren(); document.documentElement.style.overflow = ''; });
+    play.addEventListener('click', () => { slideshow(!playing()); show(at); });
+    dlg.querySelector('.v-x')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.v-prev')!.addEventListener('click', () => show(at - 1));
+    dlg.querySelector('.v-next')!.addEventListener('click', () => show(at + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+    let x: number | null = null;
+    media.addEventListener('pointerdown', (e) => { x = e.clientX; });
+    media.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 50) show(at + (e.clientX < x ? 1 : -1)); x = null; });
+    media.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+</script>

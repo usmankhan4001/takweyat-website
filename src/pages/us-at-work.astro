@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Album from '../components/Album.astro';
+import Arrow from '../components/Arrow.astro';
+import album from '../data/album.json';
+import { coreSlugs } from '../data/initiatives';
+import { getCms, copyFor } from '../lib/cms';
+const cms = await getCms();
+const t = copyFor(cms, 'us-at-work');
+const items = album.flatMap((c) => c.items.map((i) => ({ ...i, cat: c.id })));
+// behind the title, one after another
+const slides = ['photo-banners/team', 'tiles/fighting-hunger', 'photo-banners/truck', 'tiles/ramadan', 'photo-banners/rations'];
+---
+<Base title={t('title')} description="Photographs of Takweyat volunteers at work: flood relief, food and Ramadan, and school supplies.">
+  <section class="workhero" data-motion>
+    <div class="wh-slides" aria-hidden="true">{slides.map((s, i) => <span style={`background-image:url(/media/${s}.jpg);--i:${i}`}></span>)}</div>
+    <div class="wrap"><h1 class="h1">{t('title')}</h1></div>
+    <button type="button" class="pause" data-pause aria-pressed="false" aria-label="Pause moving photos"></button>
+  </section>
+
+  <section class="band tight bg-white">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Choose an album" hidden>
+        <button type="button" data-filter="" aria-pressed="true">{t('all')} <small>{items.length}</small></button>
+        {album.map((c) => <button type="button" data-filter={c.id} aria-pressed="false">{t(`album_${c.id}`)} <small>{c.items.length}</small></button>)}
+      </div>
+      {album.map((c) => cms.core.pillars[c.pillar] && (
+        <div class="album-about" data-about={c.id} hidden>
+          <p class="lede">{cms.core.pillars[c.pillar].goal}</p>
+          <a class="more" href={`/what-we-do/${coreSlugs[c.pillar]}/`}>{t('about_pillar')} <Arrow /></a>
+        </div>
+      ))}
+      <Album items={items} layout="masonry" />
+    </div>
+  </section>
+
+  <script>
+    const bar = document.querySelector<HTMLElement>('.filters')!;
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    // /us-at-work/#flood opens that album
+    const pick = (id: string, animate = true) => {
+      if (!buttons.some((b) => b.dataset.filter === id)) id = '';
+      const apply = () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+      document.querySelectorAll<HTMLElement>('.album li').forEach((li) => { li.hidden = !!id && li.dataset.cat !== id; });
+      document.querySelectorAll<HTMLElement>('[data-about]').forEach((d) => { d.hidden = d.dataset.about !== id; });
+      };
+      // photos glide to their new places where the browser can do it
+      if (animate && 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(apply);
+      else apply();
+      return id;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { const id = pick(b.dataset.filter!); history.replaceState(null, '', id ? `#${id}` : location.pathname); }));
+    addEventListener('hashchange', () => pick(location.hash.slice(1)));
+    bar.hidden = false; pick(location.hash.slice(1), false);
+  </script>
+</Base>

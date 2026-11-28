@@ -1,0 +1,201 @@
+[
+ {
+  "id": "flood",
+  "pillar": 3,
+  "items": [
+   {
+    "name": "team-bridge",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "volunteer-riverbed",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "truck-team",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "carrying-sack",
+    "w": 640,
+    "h": 1313
+   },
+   {
+    "name": "survey-hills",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "sack-road",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "boxes-stack",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "boxes-carry",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "tent-number",
+    "w": 640,
+    "h": 1138,
+    "video": true
+   },
+   {
+    "name": "queue-boys",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "damaged-building",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "camp-stall",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "relief-camp",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "truck-banner",
+    "w": 640,
+    "h": 1138
+   },
+   {
+    "name": "clothes-bedding",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "quilts",
+    "w": 640,
+    "h": 853
+   }
+  ]
+ },
+ {
+  "id": "food",
+  "pillar": 1,
+  "items": [
+   {
+    "name": "street-meal",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "faisal-iftar",
+    "w": 640,
+    "h": 529
+   },
+   {
+    "name": "loading-dates",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "packed-rations",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "roadside-meal",
+    "w": 640,
+    "h": 422
+   },
+   {
+    "name": "prayer-meal",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "mosque-iftar",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "sharing-meal",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "loading-rice",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "dates-pickup",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "checking-stock",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "flour-bags",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "ration-floor",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "ration-bottles",
+    "w": 640,
+    "h": 480
+   },
+   {
+    "name": "iftar-banner",
+    "w": 640,
+    "h": 427
+   },
+   {
+    "name": "doorstep",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "infant-milk",
+    "w": 640,
+    "h": 320
+   }
+  ]
+ },
+ {
+  "id": "school",
+  "pillar": 0,
+  "items": [
+   {
+    "name": "colour-sets",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "pencil-case",
+    "w": 640,
+    "h": 853
+   },
+   {
+    "name": "rulers",
+    "w": 640,
+    "h": 853
+   }
+  ]
+ }
+]

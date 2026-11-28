@@ -1,4 +1,5 @@
 ---
+import fs from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import PillarList from "../../components/PillarList.astro";
@@ -6,13 +7,13 @@ import { coreSlugs } from '../../data/initiatives';
 import { getCms, copyFor } from '../../lib/cms';
 const t = copyFor(await getCms(), 'what-we-do');
 const { core } = await getCms();
-const artFor = (t: string) => { const l = t.toLowerCase(); const f = /hunger|food/.test(l) ? 'fighting-hunger' : /ramadan|spiritual/.test(l) ? 'ramadan' : /disaster|climate/.test(l) ? 'disaster-relief' : /legal|justice|rights/.test(l) ? 'free-legal-aid' : /educat|career/.test(l) ? 'education-counseling' : /medic|health/.test(l) ? 'medical-camps' : 'community-support'; return `/media/art/tile-${f}.jpg`; };
+const artFor = (t: string) => { const l = t.toLowerCase(); const f = /hunger|food/.test(l) ? 'fighting-hunger' : /ramadan|spiritual/.test(l) ? 'ramadan' : /disaster|climate/.test(l) ? 'disaster-relief' : /legal|justice|rights/.test(l) ? 'free-legal-aid' : /educat|career/.test(l) ? 'education-counseling' : /medic|health/.test(l) ? 'medical-camps' : 'community-support'; return fs.existsSync(`public/media/tiles/${f}.jpg`) ? `/media/tiles/${f}.jpg` : `/media/art/tile-${f}.jpg`; };
 const colors = ['var(--teal)', 'var(--raspberry)', 'var(--olive)', 'var(--teal-dark)', 'var(--charcoal)'];
 const tileColors = ['var(--teal)', 'var(--olive)', 'var(--teal-dark)', 'var(--raspberry)', 'var(--teal)', 'var(--olive)', 'var(--teal-dark)'];
 const wipes = ['var(--raspberry)', 'var(--teal)', 'var(--raspberry)', 'var(--teal)', 'var(--olive)', 'var(--raspberry)', 'var(--teal)'];
 ---
 <Base title={t('what_we_do_2')} description="Seven kinds of on-the-ground work and five pillars that guide the Takweyat International Organization.">
-  <section class="bighero" style="--img:url(/media/banners/what-we-do.jpg)">
+  <section class="bighero" style="--img:url(/media/photo-banners/truck.jpg)">
     <div class="wrap bh-in">
       <h1 class="bh-title">{t('what_we_do')}</h1>
       <p class="bh-lede">{t('our_on_the_ground_work_today')}</p>
