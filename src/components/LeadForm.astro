@@ -56,14 +56,15 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
     let at = 0;
     form.classList.add('stepped'); head.hidden = false;
 
-    // Cloudflare Turnstile proves a real browser is sending. It loads and runs only once someone reaches the review screen; usually it is invisible.
+    // Cloudflare Turnstile proves a real browser is sending. It loads and runs only once someone reaches the review screen, and shows its tick there.
+    const t0 = performance.now(); // the Worker refuses answers that arrive implausibly fast
     const siteKey = form.dataset.key, human = form.querySelector<HTMLElement>('.human')!;
     const token = () => (form.elements.namedItem('cf-turnstile-response') as HTMLInputElement | null)?.value;
     let wid: string | undefined;
     const startCheck = () => {
       if (!siteKey || wid !== undefined) return;
       wid = '';
-      const draw = () => { wid = (window as any).turnstile.render(human, { sitekey: siteKey, appearance: 'interaction-only', callback: () => { send.disabled = false; }, 'expired-callback': () => { send.disabled = true; }, 'error-callback': () => { send.disabled = true; msg.textContent = `We could not check that you are a person. Please reload the page, or email ${form.dataset.email}.`; msg.classList.add('show'); } }); };
+      const draw = () => { wid = (window as any).turnstile.render(human, { sitekey: siteKey, appearance: 'always', callback: () => { send.disabled = false; }, 'expired-callback': () => { send.disabled = true; }, 'error-callback': () => { send.disabled = true; msg.textContent = `We could not check that you are a person. Please reload the page, or email ${form.dataset.email}.`; msg.classList.add('show'); } }); };
       if ((window as any).turnstile) return draw();
       const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = draw; document.head.append(s);
     };
@@ -129,7 +130,7 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
       const endpoint = form.dataset.endpoint;
       if (!endpoint) { flash(`Thank you. Online sending opens soon. For now, please email us at ${form.dataset.email} and mention this form.`); return; }
       try {
-        const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), took: Math.round(performance.now() - t0) }) });
         if (!res.ok) throw new Error('bad status');
         form.reset(); flash('Thank you. We have received your message and will respond soon.');
       } catch {
