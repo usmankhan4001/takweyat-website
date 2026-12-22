@@ -12,7 +12,7 @@ interface Field {
 interface Props { id: string; fields: Field[]; submit?: string; note?: string; tone?: 'teal' | 'raspberry'; minutes?: number; }
 const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.props;
 ---
-<form class="form" data-tone={tone} data-form={id} data-endpoint={site.formEndpoint ?? ''} data-email={site.email} novalidate>
+<form class="form" data-tone={tone} data-form={id} data-endpoint={site.formEndpoint ?? ''} data-key={site.turnstileKey ?? ''} data-email={site.email} novalidate>
   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <input type="hidden" name="form" value={id} />
   <div class="fhead" hidden>
@@ -38,7 +38,7 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
       )}
     </div>
   ))}
-  <div class="review" hidden><h3>Please check your answers</h3><dl></dl></div>
+  <div class="review" hidden><h3>Please check your answers</h3><dl></dl><div class="human"></div></div>
   <div class="fnav"><button class="btn outline back" type="button" hidden><span>← Back</span></button><button class="btn teal next" type="button" hidden><span>Next</span></button><button class="btn teal send" type="submit"><span>{submit}</span></button></div>
   <p class="fkey" hidden>Press Enter to continue</p>
   <p class="form-msg" role="status" aria-live="polite"></p>
@@ -55,6 +55,18 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
     const total = steps.length; // index === total is the review screen
     let at = 0;
     form.classList.add('stepped'); head.hidden = false;
+
+    // Cloudflare Turnstile proves a real browser is sending. It loads and runs only once someone reaches the review screen; usually it is invisible.
+    const siteKey = form.dataset.key, human = form.querySelector<HTMLElement>('.human')!;
+    const token = () => (form.elements.namedItem('cf-turnstile-response') as HTMLInputElement | null)?.value;
+    let wid: string | undefined;
+    const startCheck = () => {
+      if (!siteKey || wid !== undefined) return;
+      wid = '';
+      const draw = () => { wid = (window as any).turnstile.render(human, { sitekey: siteKey, appearance: 'interaction-only', callback: () => { send.disabled = false; }, 'expired-callback': () => { send.disabled = true; }, 'error-callback': () => { send.disabled = true; msg.textContent = `We could not check that you are a person. Please reload the page, or email ${form.dataset.email}.`; msg.classList.add('show'); } }); };
+      if ((window as any).turnstile) return draw();
+      const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = draw; document.head.append(s);
+    };
 
     const ctl = (st: HTMLElement) => st.querySelector<HTMLInputElement>('input,select,textarea')!;
     // choices become big tappable cards
@@ -88,6 +100,7 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
       dots.forEach((d, i) => { d.classList.toggle('on', i === at); d.classList.toggle('done', i < at); d.setAttribute('aria-current', i === at ? 'step' : 'false'); });
       back.hidden = at === 0; next.hidden = onReview; send.hidden = !onReview; key.hidden = onReview;
       if (onReview) {
+        startCheck(); send.disabled = !!siteKey && !token();
         dl.innerHTML = '';
         steps.forEach((st, i) => {
           const c = ctl(st); const dt = document.createElement('dt'), dd = document.createElement('dd'), ch = document.createElement('button');
@@ -111,6 +124,7 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
       e.preventDefault();
       if ((form.elements.namedItem('website') as HTMLInputElement).value) return; // spam trap
       if (at < total) { go(1); return; }
+      if (siteKey && !token()) return; // still checking; Send stays disabled until it passes
       const bad = steps.findIndex((st) => !ok(st)); if (bad > -1) { at = bad; render(); return; }
       const endpoint = form.dataset.endpoint;
       if (!endpoint) { flash(`Thank you. Online sending opens soon. For now, please email us at ${form.dataset.email} and mention this form.`); return; }
@@ -118,7 +132,10 @@ const { id, fields, submit = 'Send', note, tone = 'teal', minutes = 2 } = Astro.
         const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
         if (!res.ok) throw new Error('bad status');
         form.reset(); flash('Thank you. We have received your message and will respond soon.');
-      } catch { flash(`Sorry, that did not send. Please try again, or email ${form.dataset.email}.`); }
+      } catch {
+        if (wid) { send.disabled = true; (window as any).turnstile.reset(wid); } // each token works once
+        flash(`Sorry, that did not send. Please try again, or email ${form.dataset.email}.`);
+      }
     });
   });
 </script>

@@ -10,6 +10,8 @@ export const site = {
   helpline: null as string | null,
   // Where lead forms post to (n8n webhook). Until it is set, forms show a polite fallback with the email address.
   formEndpoint: 'https://forms.takweyat.org' as string | null,
+  // Cloudflare Turnstile site key (public). The Worker refuses any submission without a token it can verify.
+  turnstileKey: '0x4AAAAAAG8uBTll3GXHHOkD' as string | null,
   boycottPlatform: 'https://boycottisraelonline.com',
   offices: [
     { name: 'Head Office, Islamabad', lines: ['Bahria Town Phase 3'] },
